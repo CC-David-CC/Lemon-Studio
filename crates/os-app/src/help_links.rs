@@ -74,6 +74,42 @@ pub fn tutorial_items() -> Vec<crate::playlist::PItem> {
     TUTORIALS.iter().map(|&(label, url)| crate::playlist::PItem::new(label, crate::playlist::Cmd::Web(url))).collect()
 }
 
+/// The browser editor reads its own help without leaving the song.
+#[cfg(any(test, target_arch = "wasm32"))]
+fn browser_topic(url: &str) -> Option<(&'static str, &'static str)> {
+    match url {
+        HELP_INDEX_URL => return Some(("Lemon Studio help", "Build a pattern in the Channel Rack, arrange patterns in the Playlist and adjust their levels in the Mixer. Open Tutorials for a first song, or Keyboard shortcuts to find a command.")),
+        TROUBLESHOOTING_URL => return Some(("Troubleshooting", "For silent playback, start the transport, check the channel and Master levels in the Mixer, and check that the browser tab can play audio. Use Help > Diagnostics to inspect the project and audio settings.")),
+        PLUGINS_URL => return Some(("Plugins", "Add instruments to the Channel Rack and effects to slots on a Mixer track. Click a slot to open its editor. Start playback to hear your changes.")),
+        _ => {}
+    }
+    const TUTORIAL_TEXT: [&str; TUTORIALS.len()] = [
+        "Click steps in a Channel Rack instrument row to add hits. Click an active step again to clear it. Start and stop playback with Space.",
+        "Start playback with Space. Open the Mixer and check the Master meter. Use the Master fader to adjust the output level and your system output selector to choose the speakers or headphones.",
+        "The Channel Rack holds instruments and steps. The Piano Roll edits note pitches and lengths. The Playlist arranges clips and patterns over time. The Mixer controls track levels and effects.",
+        "In the Channel Rack, turn on steps 1, 5 and 9 in the Lemon Sampler row. Play the pattern to hear the beat. Save the song from the File menu and reopen it to continue editing.",
+        "The desktop command is lemonstudio --render <project.flp> <out.wav>. The optional --rate HZ and --seconds S arguments set the sample rate and duration. In the browser, use File > Export for audio output.",
+    ];
+    if let Some((i, &(title, _))) = TUTORIALS.iter().enumerate().find(|(_, (_, page))| *page == url) {
+        return Some((title, TUTORIAL_TEXT[i]));
+    }
+    let slug = url.strip_prefix(PLUGINS_URL)?.trim_end_matches('/');
+    let &(name, _) = PLUGIN_PAGES.iter().find(|(_, page)| *page == slug)?;
+    let body = match slug.split('/').next()? {
+        "instruments" => "Select this instrument in the Channel Rack and open its editor. Enter notes in the Piano Roll or add steps, then play the pattern while adjusting the instrument.",
+        "effects" => "Choose this effect in a Mixer track slot and route a playing channel to the track. Click the slot to edit the effect. Toggle the slot to compare the processed and original sound.",
+        "controllers" => "Insert the controller in a Mixer track slot and open its editor. Use Link to controller on a destination parameter to choose its internal control signal.",
+        _ => "Open the plugin from its Mixer slot. Use its editor to organize the instruments, effects or controls it contains. Save the song to keep the plugin settings.",
+    };
+    Some((name, body))
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen(module = "/web/workspace.mjs")]
+extern "C" {
+    fn show_browser_help(title: &str, body: &str);
+}
+
 /// Opens `url` in the default web browser (tests: nothing).
 pub fn open(url: &str) {
     if cfg!(test) {
@@ -90,14 +126,40 @@ pub fn open(url: &str) {
 impl crate::app::App {
     /// Opens `url` in the default web browser, the hint bar saying so.
     pub(crate) fn open_web(&mut self, url: &str) {
+        self.state.message = Some(self.help_message(url));
+    }
+
+    pub(crate) fn help_message(&mut self, url: &str) -> String {
+        #[cfg(target_arch = "wasm32")]
+        {
+            if url == SHORTCUTS_URL {
+                self.open_shortcuts();
+                return "Keyboard shortcuts".to_owned();
+            }
+            if let Some((title, body)) = browser_topic(url) {
+                show_browser_help(title, body);
+                return title.to_owned();
+            }
+        }
         open(url);
-        self.state.message = Some(format!("Opening {url}"));
+        format!("Opening {url}")
     }
 }
 
 #[cfg(test)]
 mod tests {
     use crate::views::menus::{item_at, works, HELP_ABOUT, HELP_MENU};
+
+    #[test]
+    fn browser_reference_covers_every_tutorial_and_builtin() {
+        for (name, url) in super::TUTORIALS {
+            assert!(matches!(super::browser_topic(url), Some((title, text)) if title == name && !text.is_empty()));
+        }
+        for (name, _) in super::PLUGIN_PAGES {
+            assert!(matches!(super::browser_topic(&super::plugin_page(name)), Some((title, _)) if title == name));
+        }
+        assert!(super::browser_topic(super::WEBSITE_URL).is_none());
+    }
 
     /// HELP's entries that go online work and open their pages.
     #[test]

@@ -20,3 +20,13 @@ export function workspace_save(receipt, name, bytes, zipped, choose) {
 export function workspace_report(receipt, unsaved, message) {
   files()?.report(receipt, unsaved, message);
 }
+
+export function show_browser_help(title, body) {
+  const dialog = document.querySelector("#lemon-help");
+  dialog.querySelector("h2").textContent = title;
+  dialog.querySelector("p").textContent = body;
+  if (!dialog.open) {
+    dialog.addEventListener("close", () => document.querySelector("#lemon-canvas").focus(), {once: true});
+    dialog.showModal();
+  }
+}

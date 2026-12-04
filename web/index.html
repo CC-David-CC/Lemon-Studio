@@ -3,7 +3,13 @@
 <title>Lemon Studio</title>
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#292d2f;color:#eee;font:16px system-ui}#lemon-canvas{display:block;width:100%!important;height:100%!important;outline:none;touch-action:none}#status{position:fixed;z-index:100;inset:20px auto auto 20px;max-width:640px;padding:16px;background:#202326;border:1px solid #ffb340;white-space:pre-wrap}#status[hidden]{display:none}
+#lemon-help{width:min(32rem,80vw);padding:1.25rem;border:1px solid #798084;background:#272c2e;color:#eee;font:1rem/1.5 system-ui}
+#lemon-help::backdrop{background:rgb(0 0 0 / 55%)}#lemon-help h2{margin:0;font-size:1.25rem}#lemon-help button{padding:.45rem .85rem}
 </style>
 <canvas id="lemon-canvas" tabindex="0" aria-label="Lemon Studio music editor"></canvas>
 <div id="status" role="alert">Loading Lemon Studio…</div>
+<dialog id="lemon-help" aria-labelledby="lemon-help-title">
+  <h2 id="lemon-help-title"></h2><p></p>
+  <form method="dialog"><button autofocus>Close</button></form>
+</dialog>
 <script type="module" src="./bootstrap.mjs"></script></html>

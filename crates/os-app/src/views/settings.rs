@@ -309,6 +309,7 @@ pub const WIKI: &str = "Wiki";
 pub const SOURCE_CODE: &str = "Source code";
 
 /// About: which build this is and how it is kept up to date (`crate::update`).
+#[cfg(not(target_arch = "wasm32"))]
 fn update_lines() -> Vec<Row> {
     let how = match (crate::version::CHANNEL, crate::update::enabled()) {
         (Some("nightly"), true) => "A nightly build of main. It updates itself from the nightly releases.".to_string(),
@@ -772,6 +773,7 @@ pub fn page(tab: usize, s: &State) -> Vec<Group> {
             // FL's "Updates and privacy" without Send usage data and its More information button: Lemon Studio collects
             // nothing. The checks are `prefs::AUTO_CHECK_UPDATES` and `AUTO_DOWNLOAD_UPDATES` (`crate::update`; a
             // build from source does not update itself) (spec: ui/settings.md "General").
+            #[cfg(not(target_arch = "wasm32"))]
             gf("Updates", false, vec![
                 Check("Automatically check for updates", true),
                 Check("Automatically download program updates", true),
@@ -969,9 +971,11 @@ pub fn page(tab: usize, s: &State) -> Vec<Group> {
                     Big(format!("Lemon Studio {}", crate::version::staged())),
                     txt("A digital audio workstation written in Rust."),
                     txt("Copyright (C) 2026 ItsAlphaNeon and the Lemon Studio contributors."),
+                    #[cfg(not(target_arch = "wasm32"))]
                     Buttons(vec![(WEBSITE, 80.0), (WIKI, 64.0), (SOURCE_CODE, 100.0)]),
                     Gap(10.0),
                 ],
+                #[cfg(not(target_arch = "wasm32"))]
                 update_lines(),
                 vec![Gap(6.0)],
                 if cfg!(windows) {
@@ -994,7 +998,9 @@ pub fn page(tab: usize, s: &State) -> Vec<Group> {
                 txt("It is free software: you can redistribute it and/or modify it under the terms"),
                 txt("of the GNU General Public License, version 3 or (at your option) any later version."),
                 txt("It comes with ABSOLUTELY NO WARRANTY. Licence: https://www.gnu.org/licenses/"),
+                #[cfg(not(target_arch = "wasm32"))]
                 txt("No registration and no usage data. Release builds ask GitHub for updates"),
+                #[cfg(not(target_arch = "wasm32"))]
                 txt("(Settings > General > Updates); a build from source never goes online."),
             ]),
         ],

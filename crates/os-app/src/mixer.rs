@@ -1915,10 +1915,7 @@ pub fn run(app: &mut App, c: MCmd) -> Option<String> {
     if let MCmd::SlotHelp(slot) = c {
         let name = slot_name(&app.state, app.state.selected_mixer, slot).unwrap_or_default();
         return Some(match slot_help(app, slot) {
-            Some(url) => {
-                crate::help_links::open(&url);
-                format!("Opening {url}")
-            }
+            Some(url) => app.help_message(&url),
             None => format!("{name} has no help page"),
         });
     }

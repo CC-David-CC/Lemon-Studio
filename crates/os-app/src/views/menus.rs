@@ -225,7 +225,7 @@ pub const OPTIONS_MENU: usize = 5;
 pub const OPT_INFO: usize = 9;
 /// HELP > About (the toolbar logo, the Help button's right click, the macOS application menu).
 pub const HELP_MENU: usize = 7;
-pub const HELP_ABOUT: usize = 11;
+pub const HELP_ABOUT: usize = HELP.len() - 1;
 /// Index of the ADD and TOOLS menus.
 pub const ADD_MENU: usize = 2;
 pub const TOOLS_MENU: usize = 6;
@@ -438,11 +438,15 @@ const HELP: &[Item] = &[
     it("Keyboard shortcuts", "").on().cmd(MenuCmd::Web(crate::help_links::SHORTCUTS_URL)),
     head("Support"),
     it("Troubleshooting", "").on().cmd(MenuCmd::Web(crate::help_links::TROUBLESHOOTING_URL)),
+    #[cfg(not(target_arch = "wasm32"))]
     it("Report a bug", "").on().cmd(MenuCmd::Web(crate::help_links::REPORT_BUG_URL)),
     it("Diagnostics", "").on().cmd(MenuCmd::Diagnostics),
+    #[cfg(not(target_arch = "wasm32"))]
     it("What's new", "").on().cmd(MenuCmd::Web(crate::help_links::WHATS_NEW_URL)),
+    #[cfg(not(target_arch = "wasm32"))]
     it("Check for updates", "").on().cmd(MenuCmd::CheckUpdates),
     SEP,
+    #[cfg(not(target_arch = "wasm32"))]
     it("Lemon Studio website", "").on().cmd(MenuCmd::Web(crate::help_links::WEBSITE_URL)),
     it("About...", "").cmd(MenuCmd::Settings(crate::views::settings::ABOUT)),
 ];
